@@ -17,7 +17,7 @@ __plugin_meta__ = PluginMetadata(
     """.strip(),
     extra=PluginExtraData(
         author="molanp",
-        version="2.0",
+        version="2.1",
         configs=[
             RegisterConfig(
                 key="PROVIDER",
@@ -47,8 +47,57 @@ __plugin_meta__ = PluginMetadata(
                 key="CONTEXT_WINDOW",
                 value=20,
                 type=int,
-                help="上下文窗口大小，即提供给大模型的消息总数，默认值为 20",
+                help="上下文窗口大小，即提供给大模型的最少消息数，默认值为 20",
                 default_value=20,
+            ),
+            RegisterConfig(
+                key="CONTEXT_STEP",
+                value=10,
+                type=int,
+                help=(
+                    "上下文窗口起点的移动步长，默认值为 10。"
+                    "起点每隔这么多条消息才后移一次，便于命中模型提示词缓存；"
+                    "设为 1 则每条消息都移动"
+                ),
+                default_value=10,
+            ),
+            RegisterConfig(
+                key="TEMPERATURE",
+                value=0.8,
+                type=float,
+                help="对话的温度参数，默认值为 0.8",
+                default_value=0.8,
+            ),
+            RegisterConfig(
+                key="TRIGGER_KEYWORDS",
+                value=[],
+                type=list[str],
+                help="触发对话的关键词列表，消息中包含任一关键词即触发对话（无需 @）",
+                default_value=[],
+            ),
+            RegisterConfig(
+                key="RICH_TEXT_ENABLED",
+                value=True,
+                type=bool,
+                help=(
+                    "是否允许模型在回复中发送 QQ 表情和 @"
+                    "（[face:ID] / [mention:QQ号]）"
+                ),
+                default_value=True,
+            ),
+            RegisterConfig(
+                key="DISABLE_BUILTIN_SECURITY_PROMPT",
+                value=False,
+                type=bool,
+                help="是否关闭内置的「禁止回答」提示词（AI 身份、政治历史、色情等）",
+                default_value=False,
+            ),
+            RegisterConfig(
+                key="EXTRA_PROMPT",
+                value="",
+                type=str,
+                help="追加到系统提示词末尾的额外提示",
+                default_value="",
             ),
             RegisterConfig(
                 key="MAX_TOOL_CALLS_PER_TURN",

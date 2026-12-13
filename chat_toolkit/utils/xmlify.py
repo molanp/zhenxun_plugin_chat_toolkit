@@ -1,6 +1,5 @@
 """将 OneBot v11 历史消息序列化为 XML，供 LLM 上下文使用。
 
-对应 milky 插件 xmlify.ts。
 消息段通过 nonebot_plugin_alconna 的 UniMessage 统一解析。
 
 入参为 onebotv11 历史消息 dict（或 get_*_msg_history 的返回值）。
@@ -615,7 +614,7 @@ def xmlify_sync(
     bot: Bot | None = None,
     options: XmlifyOptions | None = None,
 ) -> XmlifyContext:
-    """对应 TS xmlify（单条消息）。"""
+    """序列化单条消息。"""
     opts = options or XmlifyOptions()
     node, resources, files = xmlify_to_element(message, bot, opts)
     return XmlifyContext(
@@ -630,7 +629,7 @@ async def xmlify(
     bot: Bot | None = None,
     options: XmlifyOptions | None = None,
 ) -> XmlifyContext:
-    """对应 TS xmlify（async 包装，当前无额外 IO）。"""
+    """序列化单条消息（async 包装，当前无额外 IO）。"""
     return xmlify_sync(message, bot, options)
 
 
@@ -639,7 +638,7 @@ def xmlify_thread_sync(
     bot: Bot | None = None,
     options: XmlifyOptions | None = None,
 ) -> XmlifyContext:
-    """对应 TS xmlifyThread。
+    """把一组消息序列化为 <thread>。
 
     Parameters
     ----------
@@ -695,7 +694,7 @@ async def xmlify_thread(
     bot: Bot | None = None,
     options: XmlifyOptions | None = None,
 ) -> XmlifyContext:
-    """对应 TS xmlifyThread（async 包装）。"""
+    """把一组消息序列化为 <thread>（async 包装）。"""
     return xmlify_thread_sync(messages, bot, options)
 
 

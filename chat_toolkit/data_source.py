@@ -1,3 +1,4 @@
+from collections.abc import Awaitable, Callable
 import os
 from pathlib import Path
 import random
@@ -14,7 +15,7 @@ from zhenxun.services.log import logger
 
 from .config import ChatConfig
 from .memory import MemoryStore, make_scope
-from .tools import SESSION_STATE_KEY, ToolsManager
+from .tools import REACT_STATE_KEY, SESSION_STATE_KEY, ToolsManager
 from .utils import (
     build_prompt,
     build_system_prompt,
@@ -39,10 +40,11 @@ def hello() -> tuple[str, Path]:
 
 class ChatManager:
     @staticmethod
-    async def _build_agent(session: Uninfo) -> Agent:
+    async def _build_agent() -> Agent:
         max_tool_cycles = max(0, int(ChatConfig.get("MAX_TOOL_CALLS_PER_TURN")))
         config = GenerationConfig()
         config.common.max_tokens = int(ChatConfig.get("MAX_TOKENS"))
+        config.common.temperature = float(ChatConfig.get("TEMPERATURE"))
         model = ChatConfig.get("PROVIDER")
         tools: list = []
         if max_tool_cycles:
@@ -52,7 +54,7 @@ class ChatManager:
                 tools.append(WebTools(model or None))
         return Agent(
             name="chat_toolkit",
-            instruction=await build_system_prompt(session),
+            instruction=await build_system_prompt(),
             model=model,
             tools=tools,
             generation_config=config,
@@ -65,24 +67,41 @@ class ChatManager:
         )
 
     @classmethod
-    async def normal_chat_result(cls, thread: str, session: Uninfo) -> str | None:
-        uid = session.user.id
+    async def normal_chat_result(
+        cls,
+        *,
+        thread: str,
+        session: Uninfo,
+        message_seq: str,
+        react: Callable[[str], Awaitable[None]] | None = None,
+    ) -> str:
+        """生成回复，失败时抛出异常
+
+        参数:
+            thread: 序列化后的上下文
+            session: 会话
+            message_seq: 需要回复的消息 seq
+            react: 工具开始执行时以工具名调用的回调
+        """
         memories = await MemoryStore.recall(make_scope(session))
-        try:
-            agent = await cls._build_agent(session)
-            context = RunContext(state={SESSION_STATE_KEY: session})
-            result = await agent.run(
-                build_prompt(thread=thread, memories=memories),
-                context=context,
-            )
-        except Exception as e:
-            logger.error(f"获取结果失败 e:{e}", "chat_toolkit", session=session)
-            return f"出错了: {e}"
+        agent = await cls._build_agent()
+        state: dict = {SESSION_STATE_KEY: session}
+        if react:
+            state[REACT_STATE_KEY] = react
+        result = await agent.run(
+            build_prompt(
+                thread=thread,
+                memories=memories,
+                session=session,
+                message_seq=message_seq,
+            ),
+            context=RunContext(state=state),
+        )
 
         output = str(result.output or "")
         if output and await is_harmful_output(output):
             logger.warning(
-                f"UID {uid} 用户试图套取人设: 封禁用户 {session.user.id} 5 分钟",
+                f"UID {session.user.id} 用户试图套取人设: 封禁 5 分钟",
                 "chat_toolkit",
                 session=session,
             )

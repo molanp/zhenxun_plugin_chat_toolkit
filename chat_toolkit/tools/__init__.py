@@ -12,6 +12,8 @@ from zhenxun.services.log import logger
 from .AbstractTool import AbstractTool, registry
 
 SESSION_STATE_KEY = "chat_toolkit_session"
+REACT_STATE_KEY = "chat_toolkit_react"
+"""运行上下文 state 中的回调，工具开始执行时以工具名调用，用于给触发消息加表情回应"""
 TOOL_LOG_PREVIEW_LIMIT = 1000
 
 
@@ -56,6 +58,8 @@ class AgentToolAdapter(BaseTool):
             return ToolResult(output=feedback).as_error(is_retryable=False)
 
         self._call_count += 1
+        if react := context.state.get(REACT_STATE_KEY):
+            await react(self.descriptor.name)
         func = self.descriptor.func
         logger.info(
             f"调用工具: {self.descriptor.name}, 参数: {_log_preview(kwargs)}",
