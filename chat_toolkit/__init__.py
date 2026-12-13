@@ -17,7 +17,7 @@ __plugin_meta__ = PluginMetadata(
     """.strip(),
     extra=PluginExtraData(
         author="molanp",
-        version="1.6",
+        version="2.0",
         configs=[
             RegisterConfig(
                 key="PROVIDER",
