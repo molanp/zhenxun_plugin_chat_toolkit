@@ -34,20 +34,13 @@ __plugin_meta__ = PluginMetadata(
                 default_value="",
             ),
             RegisterConfig(
-                key="SEARCH_PROVIDER",
-                value="",
-                type=str,
-                help=(
-                    "联网搜索使用的模型，需支持原生 web_search 工具"
-                    "；若未指定则默认使用 PROVIDER 中指定的模型"
-                ),
-                default_value="",
-            ),
-            RegisterConfig(
                 key="WEB_SEARCH_ENABLED",
                 value=False,
                 type=bool,
-                help="是否启用外部网页搜索工具，默认为 False",
+                help=(
+                    "是否启用联网搜索，默认为 False；"
+                    "搜索方式与接口由框架 AI 设置中的 web_search 决定"
+                ),
                 default_value=False,
             ),
             RegisterConfig(
@@ -59,10 +52,10 @@ __plugin_meta__ = PluginMetadata(
             ),
             RegisterConfig(
                 key="MAX_TOOL_CALLS_PER_TURN",
-                value=3,
+                value=5,
                 type=int,
                 help="单次对话中允许的最大 Agent 工具循环轮数，0表示禁用工具调用",
-                default_value=3,
+                default_value=5,
             ),
             RegisterConfig(
                 key="FACE_SEND_FREQUENCY",

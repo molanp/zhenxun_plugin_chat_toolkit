@@ -47,8 +47,6 @@ async def init_tools():
     disabled_tools: list[str] = []
     if not ChatConfig.get("MEMORY_ENABLED"):
         disabled_tools.extend(["remember", "forget"])
-    if not ChatConfig.get("WEB_SEARCH_ENABLED"):
-        disabled_tools.append("external_web_search")
     await ToolsManager.init(disable_tools=disabled_tools)
 
 

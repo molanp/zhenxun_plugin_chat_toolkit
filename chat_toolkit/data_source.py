@@ -9,6 +9,7 @@ from zhenxun.configs.path_config import IMAGE_PATH
 from zhenxun.models.ban_console import BanConsole
 from zhenxun.services.ai import Agent, RunContext
 from zhenxun.services.ai.core.options import GenerationConfig
+from zhenxun.services.ai.tools.providers.builtin.web import WebTools
 from zhenxun.services.log import logger
 
 from .config import ChatConfig
@@ -42,11 +43,18 @@ class ChatManager:
         max_tool_cycles = max(0, int(ChatConfig.get("MAX_TOOL_CALLS_PER_TURN")))
         config = GenerationConfig()
         config.common.max_tokens = int(ChatConfig.get("MAX_TOKENS"))
+        model = ChatConfig.get("PROVIDER")
+        tools: list = []
+        if max_tool_cycles:
+            tools.extend(ToolsManager.get_agent_tools())
+            if ChatConfig.get("WEB_SEARCH_ENABLED"):
+                # 按框架 AI.web_search 配置自动选择原生联网或搜索接口
+                tools.append(WebTools(model or None))
         return Agent(
             name="chat_toolkit",
             instruction=await build_system_prompt(session),
-            model=ChatConfig.get("PROVIDER"),
-            tools=ToolsManager.get_agent_tools() if max_tool_cycles else [],
+            model=model,
+            tools=tools,
             generation_config=config,
             config={
                 # One extra cycle lets the model produce text after the last tool round.
