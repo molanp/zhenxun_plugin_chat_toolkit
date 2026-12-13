@@ -3,6 +3,7 @@ from nonebot.plugin import PluginMetadata
 from zhenxun.configs.config import BotConfig
 from zhenxun.configs.utils import PluginExtraData, RegisterConfig
 
+from . import command as command
 from .handler import INIT as INIT
 
 __plugin_meta__ = PluginMetadata(
@@ -14,6 +15,8 @@ __plugin_meta__ = PluginMetadata(
     例如；
         @Bot 老婆老婆
         {BotConfig.self_nickname}宝宝
+    指令：
+        chat_toolkit inspect：查看当前使用的模型
     """.strip(),
     extra=PluginExtraData(
         author="molanp",
